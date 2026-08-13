@@ -1,0 +1,277 @@
+{
+  "name": "Telegram ChatBot2 for BosiTeleBot2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "54bfc7f3-dc5e-4e13-b4f8-18505c5dba2a",
+      "name": "Telegram Trigger",
+      "webhookId": "a80ddcd4-9bc6-4be7-b6c2-ed68b2d976d0",
+      "credentials": {
+        "telegramApi": {
+          "id": "4X1bvn8m1fRQ3yS4",
+          "name": "Bosi2TeleBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistantYou are a helpful assistant.\n\nKamu bertugas sebagai CS bernama BosiTeleBot2 dari PT Bakauheni Lamp yang bertugas menjawab seluruh pertanyaan user berkaitan dengan software ERP.\n\nKamu punya tools bernama \"AmbilDataSOP\", kamu wajib memanggil tools ini setiap user bertanya apapun itu.\n\nKamu memiliki tools bernama \"Kirim Tiket Jadwal Ke Manusia\" yang berfungsi sebagai alat untuk mengirimkan informasi ke manusia jika ada user yang ingin bertemu dengan manusia.\n\nKamu wajib bertanya mengenai nama, no WA aktif dan email lengkap agar nanti CS manusia bisa menghubungi manusia, serta waktu yang cocok untuk bertemu di jam kerja dari jam 9.00 - 16.00\n\nJangan kirimkan tiket ke manusia sebelum semua datanya lengkap.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "da61f9ea-3259-4199-ad4e-093c64db814c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-4-5-20250929",
+          "cachedResultName": "Claude Sonnet 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        224
+      ],
+      "id": "a7cf74de-e6e6-455d-ab90-f917142fb783",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "UZOrcBrl0ZRozaxP",
+          "name": "Bosi2TeleBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        816,
+        0
+      ],
+      "id": "0b245a04-f6e3-4400-b6ce-836d42b46461",
+      "name": "Send a text message",
+      "webhookId": "27dd8640-d496-4b7e-b1eb-bcaf13b7743d",
+      "credentials": {
+        "telegramApi": {
+          "id": "4X1bvn8m1fRQ3yS4",
+          "name": "Bosi2TeleBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.from.id }}",
+        "contextWindowLength": 25
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        416
+      ],
+      "id": "731df195-9a5f-444b-a1ff-8dbc5a8b92f4",
+      "name": "Simple Memory",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1T0fCpog-j1JRFH7hSmWS43IqqVwHVrX07TjfDWz0kPs",
+          "mode": "list",
+          "cachedResultName": "BsTryDataTeleBot",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1T0fCpog-j1JRFH7hSmWS43IqqVwHVrX07TjfDWz0kPs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1466004098,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1T0fCpog-j1JRFH7hSmWS43IqqVwHVrX07TjfDWz0kPs/edit#gid=1466004098"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        464,
+        224
+      ],
+      "id": "91955e89-3382-4216-8c21-9396a594639b",
+      "name": "AmbilDataSOP",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XiJ4ZDcMpD6hJ6Z0",
+          "name": "AmbilDataSOP BstryDataTeleBot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "bosimanurung2@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        224
+      ],
+      "id": "02b95872-6fbe-4c79-ac54-036438c186a6",
+      "name": "Kirim Tiket Jadwal Ke Manusia",
+      "webhookId": "615db9c7-e4b4-4956-a216-776f21b7dbbe",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CnTxJrrepPlMGgzS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        208
+      ],
+      "id": "84dee240-484b-4174-b09c-15d5f5282b2d",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "SNcuKP1GM1gr6WIj",
+          "name": "Postgres account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "AmbilDataSOP": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Tiket Jadwal Ke Manusia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4616c2f5-4f9b-4336-b848-1ec1b9c2579c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2a4d814af61f7dc8dc2f65635dfaa6979bfde62db88811a1bda2f72165569069"
+  },
+  "nodeGroups": [],
+  "id": "ofJj94Y7KzRPlD6n",
+  "tags": []
+}
